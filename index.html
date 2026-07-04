@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare Pharmacy Management System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">⚕</div>
+    <h1>MediCare Pharmacy</h1>
+    <p class="sub">Pharmacy Management System mein khush amdeed</p>
+    <div class="role-toggle">
+      <button type="button" class="active" id="roleAdminBtn" onclick="setLoginRole('admin')">Admin</button>
+      <button type="button" id="roleStaffBtn" onclick="setLoginRole('staff')">Staff</button>
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="username" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="btn" onclick="doLogin()">Login</button>
+    <div id="loginError"></div>
+    <div class="login-hint">Demo Admin: <b>admin</b> / <b>admin123</b><br>Demo Staff: <b>staff</b> / <b>staff123</b></div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+<div class="shell">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">⚕</div>
+      <div><h2>MediCare</h2><span>Pharmacy System</span></div>
+    </div>
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" data-page="dashboard" onclick="goPage('dashboard')"><span class="ic">📊</span> Dashboard</div>
+    <div class="nav-item" data-page="billing" onclick="goPage('billing')"><span class="ic">🧾</span> Sales / Billing</div>
+    <div class="nav-section-label">Inventory</div>
+    <div class="nav-item" data-page="medicines" onclick="goPage('medicines')"><span class="ic">💊</span> Medicines</div>
+    <div class="nav-item" data-page="stock" onclick="goPage('stock')"><span class="ic">📦</span> Stock</div>
+    <div class="nav-item" data-page="expiry" onclick="goPage('expiry')"><span class="ic">⏳</span> Expiry Alerts</div>
+    <div class="nav-item" data-page="purchase" onclick="goPage('purchase')"><span class="ic">🛒</span> Purchases</div>
+    <div class="nav-section-label">Contacts</div>
+    <div class="nav-item" data-page="suppliers" onclick="goPage('suppliers')"><span class="ic">🚚</span> Suppliers</div>
+    <div class="nav-item" data-page="customers" onclick="goPage('customers')"><span class="ic">👤</span> Customers</div>
+    <div class="nav-section-label">Insights</div>
+    <div class="nav-item" data-page="reports" onclick="goPage('reports')"><span class="ic">📈</span> Reports</div>
+    <div class="nav-item admin-only" data-page="users" onclick="goPage('users')"><span class="ic">🔐</span> User Accounts</div>
+  </div>
+
+  <div class="main">
+    <!-- ===== Classic Menu Bar ===== -->
+    <div class="menubar" id="menubar">
+      <div class="menubar-item" data-menu="file" onclick="toggleMenu(event,'file')">File
+        <div class="menubar-dropdown">
+          <a onclick="goPage('billing')">🧾 New Sale</a>
+          <a onclick="openMedModal()">💊 New Medicine</a>
+          <a onclick="openSupModal()">🚚 New Supplier</a>
+          <a onclick="openCustModal()">👤 New Customer</a>
+          <hr>
+          <a onclick="doLogout()">🚪 Exit / Logout</a>
+        </div>
+      </div>
+      <div class="menubar-item" data-menu="edit" onclick="toggleMenu(event,'edit')">Edit
+        <div class="menubar-dropdown">
+          <a onclick="goPage('medicines')">✏️ Edit Medicines</a>
+          <a onclick="goPage('suppliers')">✏️ Edit Suppliers</a>
+          <a onclick="goPage('customers')">✏️ Edit Customers</a>
+        </div>
+      </div>
+      <div class="menubar-item" data-menu="view" onclick="toggleMenu(event,'view')">View
+        <div class="menubar-dropdown">
+          <a onclick="goPage('dashboard')">📊 Dashboard</a>
+          <a onclick="goPage('stock')">📦 Stock</a>
+          <a onclick="goPage('expiry')">⏳ Expiry Alerts</a>
+        </div>
+      </div>
+      <div class="menubar-item" data-menu="reports" onclick="toggleMenu(event,'reports')">Reports
+        <div class="menubar-dropdown">
+          <a onclick="goPage('reports');setTimeout(()=>setReportTab('daily'),0)">📅 Daily Sales</a>
+          <a onclick="goPage('reports');setTimeout(()=>setReportTab('monthly'),0)">🗓 Monthly Sales</a>
+          <a onclick="goPage('reports');setTimeout(()=>setReportTab('profit'),0)">📈 Profit Report</a>
+          <a onclick="goPage('reports');setTimeout(()=>setReportTab('stock'),0)">📦 Stock Report</a>
+        </div>
+      </div>
+      <div class="menubar-item" data-menu="tools" onclick="toggleMenu(event,'tools')">Tools
+        <div class="menubar-dropdown">
+          <a onclick="goPage('purchase')">🛒 Purchase Management</a>
+          <a onclick="goPage('users')">🔐 User Accounts</a>
+        </div>
+      </div>
+      <div class="menubar-item" data-menu="window" onclick="toggleMenu(event,'window')">Window
+        <div class="menubar-dropdown">
+          <a onclick="goPage('billing')">🧾 Sales / Billing</a>
+          <a onclick="goPage('medicines')">💊 Medicine Inventory</a>
+        </div>
+      </div>
+      <div class="menubar-item" data-menu="help" onclick="toggleMenu(event,'help')">Help
+        <div class="menubar-dropdown">
+          <a onclick="toast('MediCare Pharmacy Management System v1.0')">ℹ️ About MediCare</a>
+        </div>
+      </div>
+      <div class="menubar-right"><span id="menuClock">⚕ MediCare RxSystem</span></div>
+    </div>
+
+    <!-- ===== Toolbar ===== -->
+    <div class="toolbar">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="toolbar-btn" onclick="goPage('billing')"><span class="tb-ic">🧾</span>New Sale</div>
+      <div class="toolbar-btn" onclick="openMedModal()"><span class="tb-ic">💊</span>Add Med</div>
+      <div class="toolbar-btn" onclick="goPage('purchase')"><span class="tb-ic">🛒</span>Purchase</div>
+      <div class="toolbar-sep"></div>
+      <div class="toolbar-btn" onclick="goPage('stock')"><span class="tb-ic">📦</span>Stock</div>
+      <div class="toolbar-btn" onclick="goPage('expiry')"><span class="tb-ic">⏳</span>Expiry</div>
+      <div class="toolbar-btn" onclick="goPage('reports')"><span class="tb-ic">📈</span>Reports</div>
+      <div class="toolbar-sep"></div>
+      <div class="toolbar-btn" onclick="location.reload()"><span class="tb-ic">🔄</span>Refresh</div>
+      <div class="toolbar-btn" onclick="window.print()"><span class="tb-ic">🖨</span>Print</div>
+      <div class="toolbar-search">
+        <span>🔍</span><input type="text" id="globalSearch" placeholder="Quick search medicine..." oninput="globalQuickSearch(this.value)">
+      </div>
+    </div>
+
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="user-chip">
+        <div>
+          <div style="font-size:13px;font-weight:600;text-align:right;" id="topUserName">Admin</div>
+          <div class="role" id="topUserRole" style="text-align:right;">Administrator</div>
+        </div>
+        <div class="avatar" id="topUserAvatar">A</div>
+        <button class="logout-btn" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <div class="page active" id="page-dashboard">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="info"><h3>Total Medicines</h3><p id="statTotalMedicines">0</p></div><div class="icon ic-teal">💊</div></div>
+          <div class="stat-card"><div class="info"><h3>Total Sales (All Time)</h3><p id="statTotalSales">Rs 0</p></div><div class="icon ic-blue">💰</div></div>
+          <div class="stat-card"><div class="info"><h3>Total Customers</h3><p id="statTotalCustomers">0</p></div><div class="icon ic-purple">👥</div></div>
+          <div class="stat-card"><div class="info"><h3>Low Stock Medicines</h3><p id="statLowStock">0</p></div><div class="icon ic-amber">📉</div></div>
+          <div class="stat-card"><div class="info"><h3>Expired Medicines</h3><p id="statExpired">0</p></div><div class="icon ic-red">⛔</div></div>
+          <div class="stat-card"><div class="info"><h3>Aaj Ki Sales</h3><p id="statTodaySales">Rs 0</p></div><div class="icon ic-green">📅</div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h2>Last 7 Days Sales</h2></div>
+            <div class="chart-box"><canvas id="weekChart" height="150"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Quick Alerts</h2></div>
+            <div id="dashAlerts"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Recent Sales</h2><button class="btn-outline" onclick="goPage('billing')">+ New Sale</button></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Invoice #</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th></tr></thead>
+            <tbody id="recentSalesBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ============ MEDICINES ============ -->
+      <div class="page" id="page-medicines">
+        <div class="card">
+          <div class="card-head">
+            <h2>Medicine Inventory</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <div class="search-box"><input type="text" id="medSearch" placeholder="Search medicine, company, category..." oninput="renderMedicines()"></div>
+              <button class="btn-primary" onclick="openMedModal()">+ Add Medicine</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Company</th><th>Category</th><th>Batch#</th><th>Purchase Price</th><th>Sale Price</th><th>Qty</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="medicinesBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ============ BILLING ============ -->
+      <div class="page" id="page-billing">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h2>New Sale</h2></div>
+            <div class="field">
+              <label>Medicine Search</label>
+              <input type="text" id="billSearch" placeholder="Type medicine name..." oninput="renderBillSearch()">
+              <div class="bill-search-results" id="billSearchResults"></div>
+            </div>
+            <div class="field">
+              <label>Customer (optional)</label>
+              <select id="billCustomer"><option value="">Walk-in Customer</option></select>
+            </div>
+            <div class="table-wrap"><table class="cart-table">
+              <thead><tr><th>Medicine</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+              <tbody id="cartBody"></tbody>
+            </table></div>
+            <div class="empty-state" id="cartEmpty"><div class="em">🛒</div>Cart khali hai — medicine search karke add karein</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Bill Summary</h2></div>
+            <div class="bill-summary-row"><span>Subtotal</span><span id="billSubtotal">Rs 0</span></div>
+            <div class="field">
+              <label>Discount (%)</label>
+              <input type="number" id="billDiscount" value="0" min="0" max="100" oninput="renderBillSummary()">
+            </div>
+            <div class="bill-summary-row"><span>Discount Amount</span><span id="billDiscountAmt">Rs 0</span></div>
+            <div class="bill-summary-row total"><span>Grand Total</span><span id="billTotal">Rs 0</span></div>
+            <button class="btn" style="margin-top:16px;" onclick="saveSale()">✔ Save Bill & Print</button>
+            <button class="btn-outline" style="width:100%;margin-top:10px;" onclick="clearCart()">Clear Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PURCHASE ============ -->
+      <div class="page" id="page-purchase">
+        <div class="card">
+          <div class="card-head"><h2>Add Purchase (Supplier se Stock)</h2></div>
+          <div class="form-grid">
+            <div class="field"><label>Supplier</label><select id="purSupplier"></select></div>
+            <div class="field"><label>Medicine</label><select id="purMedicine" onchange="fillPurPrice()"></select></div>
+            <div class="field"><label>Quantity to Add</label><input type="number" id="purQty" min="1" value="1"></div>
+            <div class="field"><label>Purchase Price (per unit)</label><input type="number" id="purPrice" min="0"></div>
+          </div>
+          <button class="btn-primary" style="margin-top:12px;" onclick="addPurchase()">+ Add Stock</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Purchase History</h2></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Medicine</th><th>Supplier</th><th>Qty Added</th><th>Purchase Price</th><th>Total Cost</th></tr></thead>
+            <tbody id="purchaseBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ============ SUPPLIERS ============ -->
+      <div class="page" id="page-suppliers">
+        <div class="card">
+          <div class="card-head"><h2>Suppliers</h2><button class="btn-primary" onclick="openSupModal()">+ Add Supplier</button></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Actions</th></tr></thead>
+            <tbody id="suppliersBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ============ CUSTOMERS ============ -->
+      <div class="page" id="page-customers">
+        <div class="card">
+          <div class="card-head"><h2>Customers</h2><button class="btn-primary" onclick="openCustModal()">+ Add Customer</button></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Phone</th><th>Total Purchases</th><th>Total Spent</th><th>Actions</th></tr></thead>
+            <tbody id="customersBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ============ STOCK ============ -->
+      <div class="page" id="page-stock">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="setStockTab('all')" id="stockTab-all">All Stock</button>
+          <button class="tab-btn" onclick="setStockTab('low')" id="stockTab-low">Low Stock</button>
+          <button class="tab-btn" onclick="setStockTab('out')" id="stockTab-out">Out of Stock</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Medicine</th><th>Company</th><th>Category</th><th>Quantity</th><th>Status</th></tr></thead>
+            <tbody id="stockBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ============ EXPIRY ============ -->
+      <div class="page" id="page-expiry">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="setExpiryTab('soon')" id="expTab-soon">Expiring in 30 Days</button>
+          <button class="tab-btn" onclick="setExpiryTab('expired')" id="expTab-expired">Already Expired</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Medicine</th><th>Company</th><th>Batch#</th><th>Quantity</th><th>Expiry Date</th><th>Status</th></tr></thead>
+            <tbody id="expiryBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ============ REPORTS ============ -->
+      <div class="page" id="page-reports">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="setReportTab('daily')" id="repTab-daily">Daily Sales</button>
+          <button class="tab-btn" onclick="setReportTab('monthly')" id="repTab-monthly">Monthly Sales</button>
+          <button class="tab-btn" onclick="setReportTab('profit')" id="repTab-profit">Profit Report</button>
+          <button class="tab-btn" onclick="setReportTab('stock')" id="repTab-stock">Stock Report</button>
+        </div>
+
+        <div id="report-daily" class="report-panel">
+          <div class="card">
+            <div class="card-head"><h2>Daily Sales Report</h2><input type="date" id="dailyDate"></div>
+            <div class="stat-grid" style="margin-bottom:10px;">
+              <div class="stat-card"><div class="info"><h3>Bills</h3><p id="dailyBills">0</p></div><div class="icon ic-teal">🧾</div></div>
+              <div class="stat-card"><div class="info"><h3>Total Sales</h3><p id="dailyTotal">Rs 0</p></div><div class="icon ic-blue">💰</div></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Invoice#</th><th>Time</th><th>Customer</th><th>Items</th><th>Total</th></tr></thead><tbody id="dailyBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="report-monthly" class="report-panel" style="display:none;">
+          <div class="card">
+            <div class="card-head"><h2>Monthly Sales Report</h2><input type="month" id="monthPick"></div>
+            <div class="chart-box"><canvas id="monthChart" height="120"></canvas></div>
+          </div>
+        </div>
+
+        <div id="report-profit" class="report-panel" style="display:none;">
+          <div class="card">
+            <div class="card-head"><h2>Profit Report (All Time)</h2></div>
+            <div class="stat-grid" style="margin-bottom:10px;">
+              <div class="stat-card"><div class="info"><h3>Total Revenue</h3><p id="profitRevenue">Rs 0</p></div><div class="icon ic-blue">💵</div></div>
+              <div class="stat-card"><div class="info"><h3>Total Cost</h3><p id="profitCost">Rs 0</p></div><div class="icon ic-amber">📦</div></div>
+              <div class="stat-card"><div class="info"><h3>Net Profit</h3><p id="profitNet">Rs 0</p></div><div class="icon ic-green">📈</div></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Units Sold</th><th>Revenue</th><th>Cost</th><th>Profit</th></tr></thead><tbody id="profitBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="report-stock" class="report-panel" style="display:none;">
+          <div class="card">
+            <div class="card-head"><h2>Stock Report</h2></div>
+            <div class="stat-grid" style="margin-bottom:10px;">
+              <div class="stat-card"><div class="info"><h3>Total Stock Value (Purchase)</h3><p id="stockValuePurchase">Rs 0</p></div><div class="icon ic-teal">📦</div></div>
+              <div class="stat-card"><div class="info"><h3>Total Stock Value (Sale)</h3><p id="stockValueSale">Rs 0</p></div><div class="icon ic-green">💎</div></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Qty</th><th>Purchase Value</th><th>Sale Value</th></tr></thead><tbody id="stockReportBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ USERS ============ -->
+      <div class="page" id="page-users">
+        <div class="card">
+          <div class="card-head"><h2>User Accounts</h2><button class="btn-primary" onclick="openUserModal()">+ Add User</button></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Username</th><th>Role</th><th>Actions</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal-bg" id="medModalBg"><div class="modal rec-modal">
+  <div class="rec-header">
+    <div class="rec-icon">💊</div>
+    <div>
+      <h2 id="medModalTitle">Add Medicine — Drug Record</h2>
+      <p>Fill General, Pricing, Inventory and Batch details</p>
+    </div>
+  </div>
+  <input type="hidden" id="medId">
+
+  <div class="modal-tabs">
+    <div class="modal-tab-btn active" data-tab="general" onclick="switchMedTab('general')">General</div>
+    <div class="modal-tab-btn" data-tab="pricing" onclick="switchMedTab('pricing')">Pricing</div>
+    <div class="modal-tab-btn" data-tab="inventory" onclick="switchMedTab('inventory')">Inventory</div>
+    <div class="modal-tab-btn" data-tab="batch" onclick="switchMedTab('batch')">Batch &amp; Expiry</div>
+  </div>
+
+  <div class="modal-tab-panel active" data-panel="general">
+    <div class="form-grid">
+      <div class="field full"><label>Medicine Name</label><input type="text" id="medName" placeholder="e.g. Panadol 500mg"></div>
+      <div class="field"><label>Company Name</label><input type="text" id="medCompany" placeholder="Manufacturer"></div>
+      <div class="field"><label>Category / Form</label><input type="text" id="medCategory" placeholder="e.g. Tablet, Syrup, Capsule"></div>
+    </div>
+  </div>
+
+  <div class="modal-tab-panel" data-panel="pricing">
+    <div class="form-grid">
+      <div class="field"><label>Purchase Price (per unit)</label><input type="number" id="medPurchasePrice" min="0" placeholder="0.00" oninput="updateMarginPreview()"></div>
+      <div class="field"><label>Sale Price (per unit)</label><input type="number" id="medSalePrice" min="0" placeholder="0.00" oninput="updateMarginPreview()"></div>
+      <div class="field full"><label>Estimated Margin</label><input type="text" id="medMarginPreview" disabled placeholder="Enter prices to see margin"></div>
+    </div>
+  </div>
+
+  <div class="modal-tab-panel" data-panel="inventory">
+    <div class="form-grid">
+      <div class="field"><label>Quantity in Stock</label><input type="number" id="medQty" min="0" placeholder="0"></div>
+      <div class="field"><label>Low Stock Threshold</label><input type="text" value="10 units (system default)" disabled></div>
+    </div>
+  </div>
+
+  <div class="modal-tab-panel" data-panel="batch">
+    <div class="form-grid">
+      <div class="field"><label>Batch Number</label><input type="text" id="medBatch" placeholder="e.g. BN-2201"></div>
+      <div class="field"><label>Expiry Date</label><input type="date" id="medExpiry"></div>
+    </div>
+  </div>
+
+  <div class="modal-actions">
+    <button class="btn-outline" onclick="closeModal('medModalBg')">Cancel</button>
+    <button class="btn-primary" onclick="saveMedicine()">💾 Save Record</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="supModalBg"><div class="modal">
+  <h2 id="supModalTitle">Add Supplier</h2>
+  <input type="hidden" id="supId">
+  <div class="field"><label>Supplier Name</label><input type="text" id="supName"></div>
+  <div class="field"><label>Phone Number</label><input type="text" id="supPhone"></div>
+  <div class="field"><label>Address</label><textarea id="supAddress" rows="3"></textarea></div>
+  <div class="modal-actions">
+    <button class="btn-outline" onclick="closeModal('supModalBg')">Cancel</button>
+    <button class="btn-primary" onclick="saveSupplier()">Save</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="custModalBg"><div class="modal">
+  <h2 id="custModalTitle">Add Customer</h2>
+  <input type="hidden" id="custId">
+  <div class="field"><label>Customer Name</label><input type="text" id="custName"></div>
+  <div class="field"><label>Phone Number</label><input type="text" id="custPhone"></div>
+  <div class="modal-actions">
+    <button class="btn-outline" onclick="closeModal('custModalBg')">Cancel</button>
+    <button class="btn-primary" onclick="saveCustomer()">Save</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="userModalBg"><div class="modal">
+  <h2>Add User</h2>
+  <div class="field"><label>Username</label><input type="text" id="newUserName"></div>
+  <div class="field"><label>Password</label><input type="text" id="newUserPass"></div>
+  <div class="field"><label>Role</label>
+    <select id="newUserRole"><option value="staff">Staff</option><option value="admin">Admin</option></select>
+  </div>
+  <div class="modal-actions">
+    <button class="btn-outline" onclick="closeModal('userModalBg')">Cancel</button>
+    <button class="btn-primary" onclick="saveUser()">Save</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="invoiceModalBg"><div class="modal" style="width:400px;">
+  <h2>✔ Bill Saved</h2>
+  <div id="invoiceContent" style="font-size:13.5px;line-height:1.8;"></div>
+  <div class="modal-actions">
+    <button class="btn-outline" onclick="closeModal('invoiceModalBg')">Close</button>
+    <button class="btn-primary" onclick="window.print()">🖨 Print</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
